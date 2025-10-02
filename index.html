@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Insurance Form</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #0a2e1f, #145a32);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    color: #eee;
+  }
+  .form-container {
+    background: #1b1f1c;
+    width: 100%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    color: #fff;
+  }
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2ecc71;
+  }
+  .form-step { display: none; animation: slideIn 0.4s ease; }
+  .form-step.active { display: block; }
+  .form-group { margin-bottom: 15px; }
+  label { display: block; margin-bottom: 6px; font-weight: 500; }
+  input, select {
+    width: 100%; padding: 12px; border: 1px solid #2ecc71;
+    border-radius: 8px; font-size: 14px; outline: none;
+    background: #0f1c14; color: #fff; transition: 0.3s;
+  }
+  input:focus, select:focus {
+    border-color: #27ae60; box-shadow: 0 0 8px rgba(46,204,113,0.6);
+  }
+  .buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+  .btn {
+    background: #27ae60; color: #fff; padding: 12px 20px;
+    border: none; border-radius: 8px; cursor: pointer; transition: 0.3s;
+  }
+  .btn:hover { background: #1e8449; }
+  .btn.secondary { background: #555; color: #fff; }
+  .progressbar { display: flex; margin-bottom: 20px; counter-reset: step; justify-content: space-between; }
+  .progress-step {
+    width: 100%; text-align: center; position: relative;
+  }
+  .progress-step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-block; width: 30px; height: 30px; line-height: 30px;
+    border: 2px solid #777; border-radius: 50%; background: #222; color: #999;
+    margin-bottom: 8px;
+  }
+  .progress-step.active::before { border-color: #2ecc71; background: #27ae60; color: #fff; }
+  @keyframes slideIn { from {opacity:0; transform:translateX(20px);} to {opacity:1; transform:translateX(0);} }
+  @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+  @media(max-width: 600px){ .form-container { padding: 20px; } .btn { width: 48%; } }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+  <h2>Car Insurance Application</h2>
+  <div class="progressbar">
+    <div class="progress-step active">Step 1</div>
+    <div class="progress-step">Step 2</div>
+    <div class="progress-step">Step 3</div>
+  </div>
+
+  <form id="insuranceForm">
+    <div class="form-step active">
+      <div class="form-group"><label>Full Name</label><input type="text" name="full_name" required></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+      <div class="form-group"><label>Phone</label><input type="tel" name="phone" required pattern="[0-9]{10}"></div>
+      <div class="buttons"><button type="button" class="btn next">Next</button></div>
+    </div>
+
+    <div class="form-step">
+      <div class="form-group"><label>Car Make</label><input type="text" name="car_make" required></div>
+      <div class="form-group"><label>Car Model</label><input type="text" name="car_model" required></div>
+      <div class="form-group"><label>Car Year</label><input type="number" name="car_year" min="1990" max="2025" required></div>
+      <div class="buttons"><button type="button" class="btn secondary prev">Back</button><button type="button" class="btn next">Next</button></div>
+    </div>
+
+    <div class="form-step">
+      <div class="form-group"><label>Coverage Type</label>
+        <select name="coverage_type" required>
+          <option value="">-- Select --</option>
+          <option>Basic</option>
+          <option>Comprehensive</option>
+          <option>Premium</option>
+        </select>
+      </div>
+      <div class="buttons"><button type="button" class="btn secondary prev">Back</button><button type="submit" class="btn">Submit</button></div>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Disable right-click & F12
+  document.addEventListener('contextmenu', e=>e.preventDefault());
+  document.addEventListener('keydown', e=>{
+    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&e.key==='I')) e.preventDefault();
+  });
+
+  // Form step logic
+  const steps=document.querySelectorAll(".form-step");
+  const nextBtns=document.querySelectorAll(".next");
+  const prevBtns=document.querySelectorAll(".prev");
+  const progressSteps=document.querySelectorAll(".progress-step");
+  let currentStep=0;
+
+  nextBtns.forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      if(!validateStep(currentStep)) return;
+      steps[currentStep].classList.remove("active");
+      progressSteps[currentStep].classList.remove("active");
+      currentStep++;
+      steps[currentStep].classList.add("active");
+      progressSteps[currentStep].classList.add("active");
+    });
+  });
+
+  prevBtns.forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      steps[currentStep].classList.remove("active");
+      progressSteps[currentStep].classList.remove("active");
+      currentStep--;
+      steps[currentStep].classList.add("active");
+      progressSteps[currentStep].classList.add("active");
+    });
+  });
+
+  function validateStep(step){
+    let inputs=steps[step].querySelectorAll("input, select");
+    for(let input of inputs){
+      if(!input.checkValidity()){input.reportValidity(); return false;}
+    }
+    return true;
+  }
+
+  document.getElementById("insuranceForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    alert("Form submitted (frontend only, no backend).");
+  });
+</script>
+
+</body>
+</html>
